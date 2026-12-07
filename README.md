@@ -24,6 +24,7 @@ KeyGlance is a small macOS menu bar app for ZSA keyboards such as the Moonlander
 
 - One shortcut shows and hides the overlay over any app. It is ⌥⌘K by default, and you can change it in Settings.
 - Clicks pass through the overlay, so it never gets in the way. It opens on the screen under your mouse, in every Space and over full screen apps.
+- Pick a corner in Settings, or hold ⌥ and drag the overlay anywhere.
 - Your own layout appears without setup. KeyGlance downloads it from Oryx when the keyboard connects.
 - Choose the highlight color and a light or dark theme, or let the theme follow the system.
 
