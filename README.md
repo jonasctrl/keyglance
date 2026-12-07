@@ -34,7 +34,9 @@ KeyGlance is a small menu bar app for macOS. Press a shortcut and your keyboard 
 
 ## Installation
 
-You need Xcode 16 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+Download `KeyGlance.zip` from the [latest release](https://github.com/jonasctrl/keyglance/releases/latest), unzip it and move KeyGlance to Applications. Apple has not notarized KeyGlance, so macOS blocks it the first time you open it. Choose Open Anyway under Privacy & Security in System Settings, then open it again.
+
+To build it yourself instead, you need Xcode 16 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```sh
 git clone https://github.com/jonasctrl/keyglance.git
@@ -42,7 +44,7 @@ cd keyglance
 scripts/build-app.sh --install
 ```
 
-Open KeyGlance from Applications and allow Input Monitoring when macOS asks. Quit Keymapp while you use KeyGlance, because the keyboard sends key presses to one app at a time.
+Allow Input Monitoring when macOS asks. Quit Keymapp while you use KeyGlance, because the keyboard sends key presses to one app at a time.
 
 ## Your layout
 
