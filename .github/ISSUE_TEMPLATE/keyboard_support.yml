@@ -1,0 +1,39 @@
+name: Keyboard support
+description: Ask for KeyGlance to support another keyboard.
+labels: [keyboard support]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        KeyGlance needs a driver that reports key presses for each family of keyboards.
+        [docs/extending.md](https://github.com/jonasctrl/keyglance/blob/main/docs/extending.md) explains what a driver does.
+  - type: input
+    id: keyboard
+    attributes:
+      label: Keyboard
+      placeholder: Corne, Keychron Q1, ZSA ErgoDox EZ
+    validations:
+      required: true
+  - type: dropdown
+    id: firmware
+    attributes:
+      label: Firmware
+      options:
+        - Oryx
+        - QMK
+        - Vial
+        - ZMK
+        - Other or unknown
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Anything that helps, such as a link to the keymap or whether the firmware sends raw HID.
+  - type: checkboxes
+    id: testing
+    attributes:
+      label: Testing
+      options:
+        - label: I can test a development build on this keyboard.

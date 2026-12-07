@@ -1,0 +1,42 @@
+name: Bug report
+description: Something in KeyGlance doesn't work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: keyboard
+    attributes:
+      label: Keyboard
+      options:
+        - ZSA Moonlander
+        - ZSA Voyager
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "15.5"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: KeyGlance version
+      description: Finder shows it under Get Info for KeyGlance.
+      placeholder: "0.1.0"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: >-
+        Optional. Run `log show --last 10m --info --predicate 'subsystem == "com.jonasctrl.KeyGlance"'`
+        in Terminal and paste the output.
+      render: text
