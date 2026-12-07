@@ -1,0 +1,20 @@
+# Contributing
+
+Thanks for helping with KeyGlance. Bug reports, docs, layouts and drivers for new keyboards are all welcome, and so are forks.
+
+## Report a bug or ask for a keyboard
+
+Open an [issue](https://github.com/jonasctrl/keyglance/issues/new/choose) with one of the templates. For a question or an idea, start a [discussion](https://github.com/jonasctrl/keyglance/discussions).
+
+## Add a keyboard
+
+[docs/extending.md](docs/extending.md) explains the layout file and the steps to add a ZSA board or a driver for another keyboard. If you plan a new driver, open an issue first so we can agree on the approach.
+
+## Make a change
+
+1. Fork the repo and create a branch.
+2. Build the app and run the tests with the commands in the README's Development section.
+3. Format the code with `swift format -i -r Sources Tests`.
+4. Open a pull request that says what changed and why, and which keyboard and macOS version you tested on.
+
+Keep each pull request to one change. The gotchas and conventions in [AGENTS.md](AGENTS.md) apply to people and coding agents alike.

@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
-KeyGlance is a small menu bar app for macOS. Press a shortcut and your keyboard layout appears in a transparent overlay in the corner of the screen. Keys light up as you press them, and the labels follow you from layer to layer. Press the shortcut again and the overlay is gone.
+KeyGlance is a small macOS menu bar app for ZSA keyboards such as the Moonlander and Voyager. Press a shortcut and your keymap appears in a transparent overlay in the corner of the screen. Keys light up as you press them, and the labels follow you from layer to layer. Press the shortcut again and the overlay is gone.
 
 <p align="center">
   <img src="docs/demo.png" width="632" alt="The KeyGlance overlay on a Moonlander layout, with keys lighting up as the word GLANCE is typed">
@@ -59,6 +59,10 @@ xcodegen generate
 xcodebuild -project KeyGlance.xcodeproj -scheme KeyGlance test
 build.noindex/KeyGlance.app/Contents/MacOS/KeyGlance --snapshot snapshot.png
 ```
+
+## Contributing
+
+Bug reports, docs and drivers for new keyboards are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
