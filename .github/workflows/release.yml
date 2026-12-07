@@ -1,0 +1,22 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen
+      - run: scripts/build-app.sh
+      - name: Check that the tag matches the app version
+        run: test "v$(plutil -extract CFBundleShortVersionString raw build.noindex/KeyGlance.app/Contents/Info.plist)" = "$GITHUB_REF_NAME"
+      - run: ditto -c -k --keepParent build.noindex/KeyGlance.app KeyGlance.zip
+      - run: gh release create "$GITHUB_REF_NAME" KeyGlance.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
