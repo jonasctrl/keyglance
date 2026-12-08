@@ -52,9 +52,20 @@ private struct KeyCap: View {
         return luminance > 0.18 ? .black : .white
     }
 
+    private var title: String {
+        guard let label else { return "" }
+        return label.tap.isEmpty ? label.hold : label.tap
+    }
+
+    private var subtitle: String {
+        guard let label, !label.tap.isEmpty else { return "" }
+        return label.hold
+    }
+
     private var spokenLabel: String {
         guard let label else { return "" }
-        return label.hold.isEmpty ? label.tap : "\(label.tap), hold \(label.hold)"
+        if label.hold.isEmpty { return label.tap }
+        return label.tap.isEmpty ? "hold \(label.hold)" : "\(label.tap), hold \(label.hold)"
     }
 
     var body: some View {
@@ -66,10 +77,10 @@ private struct KeyCap: View {
                         .stroke(isDark ? Color.white.opacity(0.3) : Color.black.opacity(0.25), lineWidth: 0.75)
                 )
             VStack(spacing: 0) {
-                Text(label?.tap ?? "")
+                Text(title)
                     .font(.system(size: 13 * scale, weight: .semibold, design: .rounded))
-                if let hold = label?.hold, !hold.isEmpty {
-                    Text(hold)
+                if !subtitle.isEmpty {
+                    Text(subtitle)
                         .font(.system(size: 9.5 * scale, design: .rounded))
                         .opacity(0.7)
                 }
