@@ -1,0 +1,68 @@
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#keyboard {
+  --fill: color(srgb 0.95 0.95 0.95 / 0.9);
+  --stroke: rgb(0 0 0 / 0.25);
+  --text: black;
+  position: relative;
+  font-family: ui-rounded, system-ui, sans-serif;
+}
+
+#keyboard[data-theme="dark"] {
+  --fill: color(srgb 0.12 0.12 0.12 / 0.9);
+  --stroke: rgb(255 255 255 / 0.3);
+  --text: white;
+}
+
+@media (prefers-color-scheme: dark) {
+  #keyboard[data-theme="system"] {
+    --fill: color(srgb 0.12 0.12 0.12 / 0.9);
+    --stroke: rgb(255 255 255 / 0.3);
+    --text: white;
+  }
+}
+
+.cap {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 2px;
+  border-radius: calc(6px * var(--scale));
+  /* The stroke straddles the edge, as SwiftUI strokes a shape. */
+  outline: 0.75px solid var(--stroke);
+  outline-offset: -0.375px;
+  background: var(--fill);
+  color: var(--text);
+  text-align: center;
+}
+
+.cap.pressed {
+  background: var(--highlight);
+  color: var(--highlight-text);
+}
+
+.title,
+.subtitle {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.title {
+  font-size: calc(13px * var(--scale));
+  font-weight: 600;
+}
+
+.subtitle {
+  font-size: calc(9.5px * var(--scale));
+  opacity: 0.7;
+}

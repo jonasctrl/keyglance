@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>KeyGlance Settings</title>
+    <link rel="stylesheet" href="settings.css">
+    <script type="module" src="settings.js"></script>
+  </head>
+  <body>
+    <form id="settings">
+      <section>
+        <h2>Keyboard</h2>
+        <div class="group">
+          <label class="row">
+            <span>Position</span>
+            <select name="corner">
+              <option value="topLeft">Top left</option>
+              <option value="topRight">Top right</option>
+              <option value="bottomLeft">Bottom left</option>
+              <option value="bottomRight">Bottom right</option>
+            </select>
+          </label>
+          <label class="row">
+            <span>Size</span>
+            <span class="slider">
+              <input type="range" name="scale" min="0.6" max="2" step="0.1">
+              <output id="scale-text"></output>
+            </span>
+          </label>
+          <div class="row" role="radiogroup" aria-labelledby="theme-label">
+            <span id="theme-label">Theme</span>
+            <span class="segmented">
+              <label><input type="radio" name="theme" value="system"><span>System</span></label>
+              <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+              <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+            </span>
+          </div>
+          <label class="row">
+            <span>Highlight</span>
+            <input type="color" name="highlight">
+          </label>
+        </div>
+        <p class="footer">Hold <span id="drag-key">⌥</span> and drag the keyboard to move it anywhere.</p>
+      </section>
+      <section>
+        <h2>General</h2>
+        <div class="group">
+          <label class="row">
+            <span>Shortcut</span>
+            <button type="button" name="shortcut" class="recorder">
+              <span id="shortcut-text"></span>
+              <span class="prompt">Press a shortcut…</span>
+            </button>
+          </label>
+          <label class="row">
+            <span>Open at login</span>
+            <input type="checkbox" role="switch" name="openAtLogin">
+          </label>
+        </div>
+        <p id="error" class="footer error" role="alert"></p>
+      </section>
+      <section>
+        <div class="group">
+          <div class="row">
+            <button type="button" name="toggle">Show or Hide Keyboard</button>
+            <button type="button" name="reset">Reset to Defaults</button>
+          </div>
+        </div>
+      </section>
+    </form>
+  </body>
+</html>
