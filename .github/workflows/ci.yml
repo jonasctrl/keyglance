@@ -9,14 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v7
-      - run: brew install xcodegen
-      - run: xcodegen generate
-      - run: xcodebuild -project KeyGlance.xcodeproj -scheme KeyGlance test
-
   rust:
     strategy:
       fail-fast: false

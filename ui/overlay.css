@@ -38,7 +38,7 @@ body {
   justify-content: center;
   padding: 0 2px;
   border-radius: calc(6px * var(--scale));
-  /* The stroke straddles the edge, as SwiftUI strokes a shape. */
+  /* The stroke straddles the edge, half inside the key and half outside. */
   outline: 0.75px solid var(--stroke);
   outline-offset: -0.375px;
   background: var(--fill);

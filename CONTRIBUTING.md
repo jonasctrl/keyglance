@@ -14,7 +14,7 @@ Open an [issue](https://github.com/jonasctrl/keyglance/issues/new/choose) with o
 
 1. Fork the repo and create a branch.
 2. Build the app and run the tests with the commands in the README's Development section.
-3. Format the code with `swift format -i -r Sources Tests`.
-4. Open a pull request that says what changed and why, and which keyboard and macOS version you tested on.
+3. Format the code with `cargo fmt --all`, and check it with `cargo clippy --workspace --all-targets -- -D warnings`.
+4. Open a pull request that says what changed and why, and which keyboard and system you tested on.
 
 Keep each pull request to one change. The gotchas and conventions in [AGENTS.md](AGENTS.md) apply to people and coding agents alike.
