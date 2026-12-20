@@ -92,55 +92,44 @@ pub fn encode(command: &Command) -> [u8; REPORT_SIZE] {
 mod tests {
     use super::*;
 
-    fn report(bytes: &[u8]) -> [u8; REPORT_SIZE] {
-        let mut report = [0; REPORT_SIZE];
-        report[..bytes.len()].copy_from_slice(bytes);
-        report
-    }
-
-    fn key(row: u8, col: u8, pressed: bool) -> Message {
-        Message::Key { position: KeyPosition { row, col }, pressed }
-    }
-
     #[test]
     fn decodes_key_press_with_column_before_row() {
-        assert_eq!(decode(&report(&[0x06, 3, 1, 0xFE])), Some(key(1, 3, true)));
+        let position = KeyPosition { row: 1, col: 3 };
+        assert_eq!(decode(&[0x06, 3, 1, 0xFE]), Some(Message::Key { position, pressed: true }));
     }
 
     #[test]
     fn decodes_key_release() {
-        assert_eq!(decode(&report(&[0x07, 0, 11, 0xFE])), Some(key(11, 0, false)));
+        let position = KeyPosition { row: 11, col: 0 };
+        assert_eq!(decode(&[0x07, 0, 11, 0xFE]), Some(Message::Key { position, pressed: false }));
     }
 
     #[test]
     fn decodes_layer_change() {
-        assert_eq!(decode(&report(&[0x05, 2, 0xFE])), Some(Message::LayerChange(2)));
+        assert_eq!(decode(&[0x05, 2, 0xFE]), Some(Message::LayerChange(2)));
     }
 
     #[test]
     fn stops_params_at_the_stop_bit() {
-        let bytes = [&[0x00], "abc/def".as_bytes(), &[0xFE, 0x41]].concat();
-        assert_eq!(
-            decode(&report(&bytes)),
-            Some(Message::FirmwareVersion { layout: "abc".into(), revision: "def".into() })
-        );
+        let report = [&[0x00], "abc/def".as_bytes(), &[0xFE, 0x41]].concat();
+        assert_eq!(decode(&report), Some(Message::FirmwareVersion { layout: "abc".into(), revision: "def".into() }));
     }
 
     #[test]
     fn ignores_firmware_not_built_by_oryx() {
-        let bytes = [&[0x00], "1.0.0".as_bytes(), &[0xFE]].concat();
-        assert_eq!(decode(&report(&bytes)), None);
+        let report = [&[0x00], "1.0.0".as_bytes(), &[0xFE]].concat();
+        assert_eq!(decode(&report), None);
     }
 
     #[test]
     fn ignores_protocol_version_announcement() {
-        assert_eq!(decode(&report(&[0xFE, 4])), None);
+        assert_eq!(decode(&[0xFE, 4]), None);
     }
 
     #[test]
     fn ignores_unknown_opcode_and_short_key_event() {
-        assert_eq!(decode(&report(&[0x42, 1, 2, 0xFE])), None);
-        assert_eq!(decode(&report(&[0x06, 3, 0xFE])), None);
+        assert_eq!(decode(&[0x42, 1, 2, 0xFE]), None);
+        assert_eq!(decode(&[0x06, 3, 0xFE]), None);
     }
 
     #[test]
