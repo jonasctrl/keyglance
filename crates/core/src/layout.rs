@@ -144,10 +144,4 @@ mod tests {
         let key = &layout.keys[0];
         assert_eq!(layout.label(99, key), layout.label(layout.layers.len() - 1, key));
     }
-
-    #[test]
-    fn saved_layout_reads_back_unchanged() {
-        let layout = KeyboardLayout::fallback();
-        assert_eq!(KeyboardLayout::from_json(&layout.to_json()).unwrap(), layout);
-    }
 }

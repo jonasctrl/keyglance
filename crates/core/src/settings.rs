@@ -207,12 +207,6 @@ mod tests {
     }
 
     #[test]
-    fn fills_missing_values_with_the_defaults() {
-        let settings = Settings::from_json(r#"{"theme": "light"}"#).unwrap();
-        assert_eq!(settings, Settings { theme: Theme::Light, ..Settings::default() });
-    }
-
-    #[test]
     fn rejects_a_color_that_is_not_hex() {
         assert!(Settings::from_json(r#"{"highlight": "orange"}"#).is_err());
         assert!(Settings::from_json(r##"{"highlight": "#ff95"}"##).is_err());

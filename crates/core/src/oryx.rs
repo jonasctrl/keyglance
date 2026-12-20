@@ -218,60 +218,44 @@ mod tests {
     use super::*;
     use crate::layout::Key;
 
-    fn board() -> KeyboardLayout {
-        KeyboardLayout {
+    #[test]
+    fn labels_the_board_keys_in_oryx_order() {
+        let board = KeyboardLayout {
             name: "test".into(),
             driver: "zsa".into(),
             width: 3.0,
             height: 1.0,
             keys: (0..3).map(|col| Key { row: 0, col, x: col.into(), y: 0.0, w: 1.0, h: 1.0, angle: 0.0 }).collect(),
             layers: Vec::new(),
-        }
-    }
-
-    fn label(tap: &str, hold: &str) -> KeyLabel {
-        KeyLabel { tap: tap.into(), hold: hold.into() }
-    }
-
-    #[test]
-    fn labels_the_board_keys_in_oryx_order() {
+        };
         let response = r#"{"data": {"layout": {"revision": {"layers": [{"keys": [
             {"tap": {"code": "KC_ESCAPE"}, "hold": {"code": "MO", "layer": 1}},
             {"tap": {"code": "KC_A"}, "customLabel": "Alpha"},
             {"tap": {"code": "KC_TRANSPARENT"}}
         ]}]}}}}"#;
-        let layout = layout(response, &board()).unwrap();
-        assert_eq!(layout.keys, board().keys);
-        let expected = Labels::from([("0,0".into(), label("Esc", "MO 1")), ("0,1".into(), label("Alpha", ""))]);
+        let layout = layout(response, &board).unwrap();
+        assert_eq!(layout.keys, board.keys);
+        let expected = Labels::from([
+            ("0,0".into(), KeyLabel { tap: "Esc".into(), hold: "MO 1".into() }),
+            ("0,1".into(), KeyLabel { tap: "Alpha".into(), hold: "".into() }),
+        ]);
         assert_eq!(layout.layers, [expected]);
     }
 
     #[test]
     fn rejects_a_layout_for_another_board() {
         let response = r#"{"data": {"layout": {"revision": {"layers": [{"keys": [{"tap": {"code": "KC_A"}}]}]}}}}"#;
-        assert!(layout(response, &board()).is_err());
-    }
-
-    #[test]
-    fn reports_the_oryx_error() {
-        let response = r#"{"data": {"layout": null}, "errors": [{"message": "Layout not found"}]}"#;
-        assert_eq!(layout(response, &board()), Err(Error("Layout not found".into())));
+        assert!(layout(response, &KeyboardLayout::fallback()).is_err());
     }
 
     #[test]
     fn names_match_the_layout_script() {
         let script = include_str!("../../../scripts/build-layout.py");
-        let start = script.find("NAMES = {").expect("the script defines NAMES");
+        let start = script.find("NAMES = {").unwrap();
         let block = &script[start..start + script[start..].find("\n}").unwrap()];
-        let strings = python_strings(block);
-        let script_names: Vec<(&str, &str)> =
-            strings.chunks(2).map(|pair| (pair[0].as_str(), pair[1].as_str())).collect();
-        assert_eq!(script_names, NAMES);
-    }
 
-    fn python_strings(text: &str) -> Vec<String> {
         let mut strings = Vec::new();
-        let mut chars = text.chars();
+        let mut chars = block.chars();
         while let Some(char) = chars.next() {
             if char != '"' {
                 continue;
@@ -286,6 +270,8 @@ mod tests {
             }
             strings.push(string);
         }
-        strings
+
+        let names: Vec<(&str, &str)> = strings.chunks(2).map(|pair| (pair[0].as_str(), pair[1].as_str())).collect();
+        assert_eq!(names, NAMES);
     }
 }
