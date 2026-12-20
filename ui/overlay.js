@@ -22,10 +22,9 @@ function render(state) {
     keyboard.append(drawKey(key, state));
   }
 
-  // Like SwiftUI's minimumScaleFactor(0.5), a label shrinks to fit its key down to half its size, and only
-  // then ends in an ellipsis. System fonts track wider at small sizes, so it can take a few steps. The
-  // ellipsis isn't in the CSS, because it would also show for the fraction of a pixel that scrollWidth
-  // rounds away.
+  // A label shrinks to fit its key down to half its size, and only then ends in an ellipsis. System fonts
+  // track wider at small sizes, so it can take a few steps. The ellipsis isn't in the CSS, because it would
+  // also show for the fraction of a pixel that scrollWidth rounds away.
   for (const line of keyboard.querySelectorAll(".title, .subtitle")) {
     const min = parseFloat(getComputedStyle(line).fontSize) / 2;
     let size = 2 * min;

@@ -6,8 +6,8 @@ use serde::{Deserialize, Serialize};
 use crate::settings::Size;
 
 const BUNDLED: [(&str, &str); 2] = [
-    ("moonlander", include_str!("../../../Resources/Layouts/moonlander.json")),
-    ("voyager", include_str!("../../../Resources/Layouts/voyager.json")),
+    ("moonlander", include_str!("../../../layouts/moonlander.json")),
+    ("voyager", include_str!("../../../layouts/voyager.json")),
 ];
 
 /// The size of one key unit and of the margin around the keys, in points at a scale of 1.

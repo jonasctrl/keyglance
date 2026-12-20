@@ -5,11 +5,11 @@ Usage: scripts/build-layout.py <oryx-url> [out.json]
 
 The Oryx URL is the address of the layout in the Oryx configurator, such as
 https://configure.zsa.io/moonlander/layouts/AbCdE/latest/0. Without an output path the
-layout goes to ~/Library/Application Support/KeyGlance/layout.json, which KeyGlance
-loads the next time the overlay opens.
+layout goes to layout.json in KeyGlance's folder, which KeyGlance loads the next time the
+overlay opens.
 
 The keys are written in the order Oryx lists them. KeyGlance relies on that order to place
-the labels it reads from Oryx on the layouts bundled in Resources/Layouts.
+the labels it reads from Oryx on the layouts bundled in layouts/.
 """
 import json
 import math
@@ -18,7 +18,6 @@ import sys
 import urllib.parse
 import urllib.request
 
-USER_LAYOUT = os.path.expanduser("~/Library/Application Support/KeyGlance/layout.json")
 QMK_URL = "https://raw.githubusercontent.com/qmk/qmk_firmware/master/keyboards/zsa/{}/keyboard.json"
 
 ORYX_QUERY = """query getLayout($hashId: String!, $revisionId: String!, $geometry: String) {
@@ -75,6 +74,14 @@ PROFILES = {
 }
 
 
+def config_dir():
+    if sys.platform == "darwin":
+        return os.path.expanduser("~/Library/Application Support")
+    if sys.platform == "win32":
+        return os.environ["APPDATA"]
+    return os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+
+
 def fetch_json(url, body=None):
     headers = {"Content-Type": "application/json"} if body else {}
     request = urllib.request.Request(url, json.dumps(body).encode() if body else None, headers)
@@ -129,7 +136,7 @@ def main():
         sys.exit(f"{sys.argv[1]} is not the URL of an Oryx layout.\n{__doc__}")
     geometry, hash_id = path[0], path[2]
     revision_id = path[3] if len(path) > 3 else "latest"
-    out = sys.argv[2] if len(sys.argv) == 3 else USER_LAYOUT
+    out = sys.argv[2] if len(sys.argv) == 3 else os.path.join(config_dir(), "KeyGlance", "layout.json")
 
     qmk = fetch_json(QMK_URL.format(geometry))
     qmk_keys = next(iter(qmk["layouts"].values()))["layout"]
