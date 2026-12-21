@@ -20,23 +20,24 @@ body:
     validations:
       required: true
   - type: input
-    id: macos
+    id: system
     attributes:
-      label: macOS version
-      placeholder: "15.5"
+      label: System
+      placeholder: macOS 15.5, Windows 11 24H2, Ubuntu 24.04 on Wayland
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: KeyGlance version
-      description: Finder shows it under Get Info for KeyGlance.
-      placeholder: "0.1.0"
+      description: The release you installed, or the commit you built.
+      placeholder: "0.2.0"
   - type: textarea
     id: logs
     attributes:
       label: Logs
       description: >-
-        Optional. Run `log show --last 10m --info --predicate 'subsystem == "com.jonasctrl.KeyGlance"'`
-        in Terminal and paste the output.
+        Optional. Paste the end of `KeyGlance.log`, which is in `~/Library/Logs/com.jonasctrl.KeyGlance` on macOS,
+        `%LOCALAPPDATA%\com.jonasctrl.KeyGlance\logs` on Windows and `~/.local/share/com.jonasctrl.KeyGlance/logs`
+        on Linux.
       render: text
