@@ -6,7 +6,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut};
 
-use crate::{model, overlay, store};
+use crate::{model, overlay};
 
 const LABEL: &str = "settings";
 
@@ -47,11 +47,6 @@ pub fn open(app: &AppHandle) -> tauri::Result<()> {
     window.show()?;
     // This also brings the app to the front on macOS, where it has no Dock icon to click.
     window.set_focus()
-}
-
-pub fn save(app: &AppHandle, settings: Settings) {
-    store::save_settings(&settings);
-    model::lock(app).settings = settings;
 }
 
 pub fn emit_state(app: &AppHandle) {
@@ -115,9 +110,9 @@ fn update(app: &AppHandle, change: Change) -> Result<(), String> {
             return result.map_err(|error| error.to_string());
         }
     }
-    save(app, settings);
-    if moves {
-        overlay::reposition(app).map_err(|error| error.to_string())?;
+    model::save_settings(app, settings);
+    if moves && let Err(error) = overlay::reposition(app) {
+        log::error!("Moving the overlay failed: {error}");
     }
     overlay::emit_state(app);
     Ok(())
@@ -131,7 +126,7 @@ fn reset(app: &AppHandle) -> tauri::Result<()> {
         log::warn!("Keeping the shortcut {old} because {error}");
         settings.shortcut = old;
     }
-    save(app, settings);
+    model::save_settings(app, settings);
     overlay::reposition(app)?;
     overlay::emit_state(app);
     Ok(())

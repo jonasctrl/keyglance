@@ -9,7 +9,7 @@ use hidapi::{DeviceInfo, HidApi, HidDevice, HidResult};
 use keyglance_core::zsa::{self, Command, Message};
 use keyglance_core::{KeyboardLayout, oryx};
 use ureq::Agent;
-use ureq::tls::{TlsConfig, TlsProvider};
+use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
 
 use crate::{Event, KeyboardDriver, Status};
 
@@ -18,8 +18,16 @@ const USAGE_PAGE: u16 = 0xFF60;
 const POLL_INTERVAL: Duration = Duration::from_secs(1);
 const ORYX_TIMEOUT: Duration = Duration::from_secs(15);
 
-/// How hidapi on macOS reports kIOReturnNotPermitted, which opening a device returns without Input Monitoring.
-const NOT_PERMITTED: &str = "(0xE00002E2)";
+/// How hidapi reports that the user may not open the device. On macOS this is kIOReturnNotPermitted, which opening
+/// returns without Input Monitoring. On Linux it is the strerror text of EACCES, which opening a hidraw node returns
+/// without a udev rule. Windows asks for no permission.
+const NOT_PERMITTED: Option<&str> = if cfg!(target_os = "macos") {
+    Some("(0xE00002E2)")
+} else if cfg!(target_os = "linux") {
+    Some("Permission denied")
+} else {
+    None
+};
 
 pub struct ZsaDriver;
 
@@ -46,12 +54,16 @@ impl KeyboardDriver for ZsaDriver {
                         return;
                     }
                 }
-                Ok(None) => failure = None,
+                Ok(None) => {
+                    if failure.take().is_some() && events.send(Event::Status(Status::Disconnected)).is_err() {
+                        return;
+                    }
+                }
                 Err(error) => {
                     let message = error.to_string();
                     if failure.as_ref() != Some(&message) {
                         log::warn!("Opening the keyboard failed: {message}");
-                        if message.contains(NOT_PERMITTED)
+                        if NOT_PERMITTED.is_some_and(|text| message.contains(text))
                             && events.send(Event::Status(Status::NeedsPermission)).is_err()
                         {
                             return;
@@ -140,7 +152,9 @@ fn geometry(product_id: u16) -> Option<&'static str> {
 fn fetch_layout(layout: &str, revision: &str, geometry: &str) -> Result<KeyboardLayout, Box<dyn Error>> {
     let board = KeyboardLayout::bundled(geometry).expect("each geometry has a bundled layout");
     let agent: Agent = Agent::config_builder()
-        .tls_config(TlsConfig::builder().provider(TlsProvider::NativeTls).build())
+        .tls_config(
+            TlsConfig::builder().provider(TlsProvider::NativeTls).root_certs(RootCerts::PlatformVerifier).build(),
+        )
         .timeout_global(Some(ORYX_TIMEOUT))
         .build()
         .into();
