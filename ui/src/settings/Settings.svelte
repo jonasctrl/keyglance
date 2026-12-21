@@ -45,12 +45,8 @@
   }
 
   async function reset() {
-    try {
-      settings = await resetSettings();
-      error = "";
-    } catch (message) {
-      error = String(message);
-    }
+    settings = await resetSettings();
+    error = "";
   }
 </script>
 
