@@ -36,7 +36,7 @@ pub enum Change {
 pub fn open(app: &AppHandle) -> tauri::Result<()> {
     let window = match app.get_webview_window(LABEL) {
         Some(window) => window,
-        None => WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("settings.html".into()))
+        None => WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("settings/index.html".into()))
             .title("KeyGlance Settings")
             .inner_size(400.0, 424.0)
             .resizable(false)

@@ -1,3 +1,5 @@
 .DS_Store
 /target/
 /app/gen/
+/ui/node_modules/
+/ui/dist/

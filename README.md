@@ -37,11 +37,12 @@ KeyGlance is a small menu bar and tray app for macOS, Windows and Linux, made fo
 
 Download the installer for your system from the [latest release](https://github.com/jonasctrl/keyglance/releases/latest). KeyGlance is not signed, so macOS asks you to choose Open Anyway under Privacy & Security, and Windows asks you to choose More info and then Run anyway.
 
-To build it yourself instead, you need [Rust](https://rustup.rs) and the Tauri CLI (`cargo install tauri-cli --locked`).
+To build it yourself instead, you need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) and the Tauri CLI (`cargo install tauri-cli --locked`).
 
 ```sh
 git clone https://github.com/jonasctrl/keyglance.git
 cd keyglance
+npm ci --prefix ui
 cargo tauri build
 ```
 
