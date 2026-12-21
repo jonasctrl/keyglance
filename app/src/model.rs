@@ -15,12 +15,20 @@ pub struct Model {
     pub layer: u8,
     pub pressed: BTreeSet<KeyPosition>,
     pub settings: Settings,
-    /// Where the overlay was when a drag began, while one is in progress.
+    /// How far the overlay's origin is from the cursor, while a drag is in progress.
     pub drag: Option<Point>,
+    /// Counts the times the overlay was shown, so the ⌥ poll of an earlier showing stops.
+    pub showings: u64,
 }
 
 pub fn lock(app: &AppHandle) -> MutexGuard<'_, Model> {
     app.state::<Mutex<Model>>().inner().lock().unwrap()
+}
+
+/// Saves the settings and makes them the ones the app uses.
+pub fn save_settings(app: &AppHandle, settings: Settings) {
+    store::save_settings(&settings);
+    lock(app).settings = settings;
 }
 
 /// Loads the layout and the settings, then starts the driver that the layout names.
@@ -28,7 +36,7 @@ pub fn start(app: &AppHandle) {
     let layout = store::load_layout();
     let driver = layout.driver.clone();
     let settings = store::load_settings();
-    app.manage(Mutex::new(Model { layout, layer: 0, pressed: BTreeSet::new(), settings, drag: None }));
+    app.manage(Mutex::new(Model { layout, layer: 0, pressed: BTreeSet::new(), settings, drag: None, showings: 0 }));
 
     let Some(events) = keyglance_drivers::start(&driver) else {
         log::error!("Unknown driver {driver} in the layout");

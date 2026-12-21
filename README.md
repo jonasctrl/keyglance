@@ -30,7 +30,7 @@ KeyGlance is a small menu bar and tray app for macOS, Windows and Linux, made fo
 
 ## Requirements
 
-- macOS, Windows 10 or later, or Linux with X11 or XWayland.
+- macOS 14 or later, Windows 10 or later, or Linux with X11 or XWayland.
 - A ZSA Moonlander or Voyager with firmware from Oryx, connected by USB. Other keyboards need a driver. See [docs/extending.md](docs/extending.md).
 
 ## Installation

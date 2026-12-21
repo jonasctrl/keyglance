@@ -8,7 +8,7 @@ mod store;
 mod tray;
 
 use log::LevelFilter;
-use tauri::{Manager, RunEvent, WindowEvent};
+use tauri::{AppHandle, RunEvent};
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
@@ -23,20 +23,16 @@ fn main() {
     tauri::Builder::default()
         // `keyglance --toggle` is how Wayland users bind a shortcut, because global shortcuts need X11.
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
-            if args.iter().any(|arg| arg == "--toggle")
-                && let Err(error) = overlay::toggle(app)
-            {
-                log::error!("Toggling the overlay failed: {error}");
+            if args.iter().any(|arg| arg == "--toggle") {
+                toggle_on_main_thread(app);
             }
         }))
         .plugin(tauri_plugin_log::Builder::new().level(LevelFilter::Info).build())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _, event| {
-                    if event.state == ShortcutState::Pressed
-                        && let Err(error) = overlay::toggle(app)
-                    {
-                        log::error!("Toggling the overlay failed: {error}");
+                    if event.state == ShortcutState::Pressed {
+                        toggle_on_main_thread(app);
                     }
                 })
                 .build(),
@@ -55,19 +51,19 @@ fn main() {
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
-            let overlay = overlay::create(app.handle())?;
-            tray::create(app.handle(), overlay.theme()?)?;
+            overlay::create(app.handle())?;
+            tray::create(app.handle())?;
             model::start(app.handle());
             let shortcut = model::lock(app.handle()).settings.shortcut.clone();
             if let Err(error) = app.global_shortcut().register(shortcut.as_str()) {
                 log::warn!("Registering the shortcut {shortcut} failed: {error}");
             }
-            Ok(())
-        })
-        .on_window_event(|window, event| {
-            if let WindowEvent::ThemeChanged(theme) = event {
-                tray::show_theme(window.app_handle(), *theme);
+            if std::env::args().any(|arg| arg == "--toggle")
+                && let Err(error) = overlay::toggle(app.handle())
+            {
+                log::error!("Toggling the overlay failed: {error}");
             }
+            Ok(())
         })
         .build(tauri::generate_context!())
         .expect("KeyGlance starts")
@@ -77,4 +73,18 @@ fn main() {
                 api.prevent_exit();
             }
         });
+}
+
+/// The shortcut's handler runs on an X11 thread on Linux. A window call from there waits for the main thread, which
+/// may itself wait for that thread while it registers a new shortcut, so the toggle runs on the main thread.
+fn toggle_on_main_thread(app: &AppHandle) {
+    let handle = app.clone();
+    let result = app.run_on_main_thread(move || {
+        if let Err(error) = overlay::toggle(&handle) {
+            log::error!("Toggling the overlay failed: {error}");
+        }
+    });
+    if let Err(error) = result {
+        log::error!("Toggling the overlay failed: {error}");
+    }
 }

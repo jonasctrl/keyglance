@@ -128,7 +128,10 @@ impl TryFrom<String> for Color {
 
     fn try_from(text: String) -> Result<Self, Self::Error> {
         let invalid = || format!("{text} is not a color like #ff9500");
-        let hex = text.strip_prefix('#').filter(|hex| hex.len() == 6 && hex.is_ascii()).ok_or_else(invalid)?;
+        let hex = text
+            .strip_prefix('#')
+            .filter(|hex| hex.len() == 6 && hex.bytes().all(|byte| byte.is_ascii_hexdigit()))
+            .ok_or_else(invalid)?;
         let channel = |range| u8::from_str_radix(&hex[range], 16).map_err(|_| invalid());
         Ok(Self { red: channel(0..2)?, green: channel(2..4)?, blue: channel(4..6)? })
     }
@@ -210,6 +213,7 @@ mod tests {
     fn rejects_a_color_that_is_not_hex() {
         assert!(Settings::from_json(r#"{"highlight": "orange"}"#).is_err());
         assert!(Settings::from_json(r##"{"highlight": "#ff95"}"##).is_err());
+        assert!(Settings::from_json(r##"{"highlight": "#+f9500"}"##).is_err());
     }
 
     #[test]

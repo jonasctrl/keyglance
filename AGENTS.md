@@ -15,7 +15,7 @@ The Cargo workspace has three crates, and dependencies point one way between the
 
 ## Conventions
 
-- Edition 2024. Format with `cargo fmt --all` and check with `cargo clippy --workspace --all-targets -- -D warnings`.
+- The crates use Rust edition 2024. Format with `cargo fmt --all` and check with `cargo clippy --workspace --all-targets -- -D warnings`.
 - Run the tests with `cargo test --workspace`, and the app with `cargo tauri dev`.
 - Add a trait once it has a second implementation. `KeyboardDriver` is the one deliberate exception, because it is the extension point for other keyboards.
 - Tests cover logic only, such as protocol decoding, layout data and settings validation. Logic that needs a test belongs in `crates/core`.
