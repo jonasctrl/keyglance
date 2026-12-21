@@ -47,7 +47,7 @@ struct KeyPress {
 }
 
 pub fn create(app: &AppHandle) -> tauri::Result<WebviewWindow> {
-    let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("overlay.html".into()))
+    let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("overlay/index.html".into()))
         .title("KeyGlance")
         .visible(false)
         .transparent(true)

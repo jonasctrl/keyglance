@@ -3,10 +3,18 @@
   "productName": "KeyGlance",
   "identifier": "com.jonasctrl.KeyGlance",
   "build": {
-    "frontendDist": "../ui"
+    "beforeDevCommand": {
+      "script": "npm run dev",
+      "cwd": "../ui"
+    },
+    "beforeBuildCommand": {
+      "script": "npm run build",
+      "cwd": "../ui"
+    },
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../ui/dist"
   },
   "app": {
-    "withGlobalTauri": true,
     "windows": [],
     "security": {
       "csp": "default-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'"
