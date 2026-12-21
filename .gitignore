@@ -1,4 +1,6 @@
 .DS_Store
-build.noindex/
-xcuserdata/
-*.profraw
+/target/
+/app/gen/
+/ui/node_modules/
+/ui/dist/
+/scripts/

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The overlay and the settings window listen for state and call the app's own commands.",
+  "windows": ["overlay", "settings"],
+  "permissions": ["core:default"]
+}
