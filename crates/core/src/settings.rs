@@ -2,6 +2,7 @@ use std::fmt;
 use std::ops::RangeInclusive;
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Point {
@@ -72,8 +73,9 @@ impl OverlayPosition {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export_to = "bindings.ts")]
 pub enum Corner {
     TopLeft,
     TopRight,
@@ -99,8 +101,9 @@ impl Corner {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "lowercase")]
+#[ts(export_to = "bindings.ts")]
 pub enum Theme {
     #[default]
     System,
@@ -109,8 +112,9 @@ pub enum Theme {
 }
 
 /// An opaque color, saved as "#rrggbb" like an HTML color input reports it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(try_from = "String", into = "String")]
+#[ts(type = "string", export_to = "bindings.ts")]
 pub struct Color {
     pub red: u8,
     pub green: u8,

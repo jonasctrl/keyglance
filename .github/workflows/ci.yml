@@ -45,3 +45,6 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+      - name: Check that the committed TypeScript bindings match the Rust types
+        if: runner.os == 'Linux'
+        run: git diff --exit-code -- ui/src/bindings.ts

@@ -10,7 +10,7 @@ The Cargo workspace has three crates, and dependencies point one way between the
 - A key event carries the matrix column first and then the row. Oryx lists keys in its own order, which differs from QMK's. A layout is only correct once every key lights up under the right label.
 - The bundled layouts in `layouts/` list their keys in Oryx's order, because KeyGlance places the labels it reads from Oryx by that order. Keep that order when you edit them.
 - The global shortcut doesn't work on Wayland, and Wayland doesn't let apps place windows, so the app runs on XWayland and `keyglance --toggle` reaches the running app.
-- `ui/src/ipc.ts` types the commands and events by hand. Change it together with the Rust structs it mirrors.
+- `cargo test` writes the TypeScript types of the structs that cross to the pages to `ui/src/bindings.ts`, and CI fails when the committed file is out of date. `ui/src/ipc.ts` names the commands and events by hand.
 - On Linux, building needs the packages from Tauri's prerequisites and `libudev-dev` for hidapi.
 
 ## Conventions
