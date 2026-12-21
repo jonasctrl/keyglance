@@ -36,12 +36,10 @@ A layout is a JSON file. KeyGlance loads the first of these that exists. The fol
 
 Firmware from Oryx reports the Oryx layout and revision it was built from. The ZSA driver reads that layout from Oryx and places its labels on the board's bundled layout, key by key in the order Oryx lists them. To add a board, follow these steps.
 
-1. Add the board's key order to `PROFILES` in `scripts/build-layout.py`. Oryx's source download for a layout calls QMK's `LAYOUT` with the keys in matrix order, which shows where each Oryx key goes.
-2. Bundle ZSA's default layout for the board with `scripts/build-layout.py https://configure.zsa.io/<board>/layouts/default/latest/0 layouts/<board>.json`, and add it to `BUNDLED` in `crates/core/src/layout.rs`.
+1. Write `layouts/<board>.json` with ZSA's default labels. Take the key geometry and matrix positions from `keyboards/zsa/<board>/keyboard.json` in qmk/qmk_firmware, and list the keys in the order Oryx lists them. Oryx's source download for a layout calls QMK's `LAYOUT` with the keys in matrix order, which shows where each Oryx key goes.
+2. Add the layout to `BUNDLED` in `crates/core/src/layout.rs`.
 3. Add the board's USB product IDs to `geometry` in `crates/drivers/src/zsa.rs`.
 4. Check that every key lights up under the right label.
-
-The generator reads the key geometry and matrix positions from `keyboards/zsa/<board>/keyboard.json` in qmk/qmk_firmware.
 
 ## Add a keyboard driver
 

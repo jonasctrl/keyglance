@@ -8,8 +8,7 @@ The Cargo workspace has three crates, and dependencies point one way between the
 
 - The keyboard sends live key events to one app at a time. Quit Keymapp before you test highlighting.
 - A key event carries the matrix column first and then the row. Oryx lists keys in its own order, which differs from QMK's. A layout is only correct once every key lights up under the right label.
-- `scripts/build-layout.py` produced the bundled layouts in `layouts/` from ZSA's default Oryx layouts. Their keys are in Oryx's order, because KeyGlance places the labels it reads from Oryx by that order. Regenerate them with the script rather than editing the JSON.
-- Key labels are named in both `scripts/build-layout.py` and `crates/core/src/oryx.rs`. A test fails when the two differ.
+- The bundled layouts in `layouts/` list their keys in Oryx's order, because KeyGlance places the labels it reads from Oryx by that order. Keep that order when you edit them.
 - The global shortcut doesn't work on Wayland, and Wayland doesn't let apps place windows, so the app runs on XWayland and `keyglance --toggle` reaches the running app.
 - `ui/src/ipc.ts` types the commands and events by hand. Change it together with the Rust structs it mirrors.
 - On Linux, building needs the packages from Tauri's prerequisites and `libudev-dev` for hidapi.
