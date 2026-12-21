@@ -9,7 +9,6 @@ mod tray;
 
 use log::LevelFilter;
 use tauri::{AppHandle, RunEvent};
-use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 fn main() {
@@ -37,7 +36,7 @@ fn main() {
                 })
                 .build(),
         )
-        .plugin(tauri_plugin_autostart::Builder::new().macos_launcher(MacosLauncher::LaunchAgent).build())
+        .plugin(tauri_plugin_autostart::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             overlay::overlay_state,
             overlay::toggle_overlay,
