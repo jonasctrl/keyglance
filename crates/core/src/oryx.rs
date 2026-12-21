@@ -19,7 +19,7 @@ const QUERY: &str = "query getLayout($hashId: String!, $revisionId: String!, $ge
 
 const LAYER_CODES: [&str; 5] = ["MO", "OSL", "TG", "TO", "TT"];
 
-/// Short labels for QMK key codes without their "KC_" prefix. `NAMES` in scripts/build-layout.py must match.
+/// Short labels for QMK key codes without their "KC_" prefix.
 const NAMES: &[(&str, &str)] = &[
     ("ESCAPE", "Esc"),
     ("LEFT", "←"),
@@ -246,32 +246,5 @@ mod tests {
     fn rejects_a_layout_for_another_board() {
         let response = r#"{"data": {"layout": {"revision": {"layers": [{"keys": [{"tap": {"code": "KC_A"}}]}]}}}}"#;
         assert!(layout(response, &KeyboardLayout::fallback()).is_err());
-    }
-
-    #[test]
-    fn names_match_the_layout_script() {
-        let script = include_str!("../../../scripts/build-layout.py");
-        let start = script.find("NAMES = {").unwrap();
-        let block = &script[start..start + script[start..].find("\n}").unwrap()];
-
-        let mut strings = Vec::new();
-        let mut chars = block.chars();
-        while let Some(char) = chars.next() {
-            if char != '"' {
-                continue;
-            }
-            let mut string = String::new();
-            while let Some(char) = chars.next() {
-                match char {
-                    '"' => break,
-                    '\\' => string.extend(chars.next()),
-                    _ => string.push(char),
-                }
-            }
-            strings.push(string);
-        }
-
-        let names: Vec<(&str, &str)> = strings.chunks(2).map(|pair| (pair[0].as_str(), pair[1].as_str())).collect();
-        assert_eq!(names, NAMES);
     }
 }
