@@ -1,62 +1,12 @@
-// The commands and events of app/src/overlay.rs and app/src/settings.rs. The types mirror the Rust structs that
-// cross between the two sides as JSON.
+// The commands and events of app/src/overlay.rs and app/src/settings.rs. The types they carry come from the Rust
+// structs, which `cargo test` writes to bindings.ts.
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import type { Change, KeyPress, OverlayState, SettingsState } from "./bindings";
 
-export type Theme = "system" | "dark" | "light";
-export type Corner = "topLeft" | "topRight" | "bottomLeft" | "bottomRight";
-export type Platform = "macos" | "windows" | "linux";
-
-export interface OverlayState {
-  width: number;
-  height: number;
-  unit: number;
-  inset: number;
-  scale: number;
-  theme: Theme;
-  highlight: string;
-  keys: OverlayKey[];
-}
-
-/** A key of the layout with its label on the current layer. */
-export interface OverlayKey {
-  row: number;
-  col: number;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  angle: number;
-  tap: string;
-  hold: string;
-  pressed: boolean;
-}
-
-export interface KeyPress {
-  row: number;
-  col: number;
-  pressed: boolean;
-}
-
-export interface SettingsState {
-  /** No corner means the user dragged the overlay somewhere else. */
-  corner: Corner | null;
-  scale: number;
-  theme: Theme;
-  highlight: string;
-  shortcut: string;
-  openAtLogin: boolean;
-  platform: Platform;
-}
-
-export type Change =
-  | { corner: Corner }
-  | { scale: number }
-  | { theme: Theme }
-  | { highlight: string }
-  | { shortcut: string }
-  | { openAtLogin: boolean };
+export type * from "./bindings";
+export type Platform = SettingsState["platform"];
 
 export const overlayState = () => invoke<OverlayState>("overlay_state");
 export const toggleOverlay = () => invoke<void>("toggle_overlay");

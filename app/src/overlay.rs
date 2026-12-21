@@ -10,15 +10,16 @@ use tauri::{
     AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Monitor, PhysicalPosition, Position, WebviewUrl,
     WebviewWindow, WebviewWindowBuilder,
 };
+use ts_rs::TS;
 
 use crate::model::{self, Model};
-use crate::{settings, store};
 
 const LABEL: &str = "overlay";
 const MARGIN: f64 = 16.0;
 const POLL_INTERVAL: Duration = Duration::from_millis(100);
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, TS)]
+#[ts(export, export_to = "bindings.ts")]
 pub struct OverlayState {
     width: f64,
     height: f64,
@@ -30,7 +31,9 @@ pub struct OverlayState {
     keys: Vec<OverlayKey>,
 }
 
-#[derive(Clone, Serialize)]
+/// A key of the layout with its label on the current layer.
+#[derive(Clone, Serialize, TS)]
+#[ts(export, export_to = "bindings.ts")]
 struct OverlayKey {
     #[serde(flatten)]
     key: Key,
@@ -39,7 +42,8 @@ struct OverlayKey {
     pressed: bool,
 }
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, TS)]
+#[ts(export, export_to = "bindings.ts")]
 struct KeyPress {
     #[serde(flatten)]
     position: KeyPosition,
@@ -90,12 +94,7 @@ pub fn toggle(app: &AppHandle) -> tauri::Result<()> {
     if window.is_visible()? {
         return set_visible(&window, false);
     }
-    let showing = {
-        let mut model = model::lock(app);
-        model.layout = store::load_layout();
-        model.showings += 1;
-        model.showings
-    };
+    let showing = model::start_showing(app);
     place(app, &window)?;
     emit_state(app);
     set_visible(&window, true)?;
@@ -142,7 +141,7 @@ pub fn toggle_overlay(app: AppHandle) -> tauri::Result<()> {
 pub fn drag_start(app: AppHandle) -> tauri::Result<()> {
     let origin = origin(&window(&app))?;
     let cursor = cursor(&app)?;
-    model::lock(&app).drag = Some(Point { x: origin.x - cursor.x, y: origin.y - cursor.y });
+    model::start_drag(&app, Point { x: origin.x - cursor.x, y: origin.y - cursor.y });
     Ok(())
 }
 
@@ -158,7 +157,7 @@ pub fn drag_move(app: AppHandle) -> tauri::Result<()> {
 /// Saves where the overlay was dropped. `OverlayPosition::from_origin` snaps a drop near an edge to that edge.
 #[tauri::command]
 pub fn drag_end(app: AppHandle) -> tauri::Result<()> {
-    if model::lock(&app).drag.take().is_none() {
+    if !model::end_drag(&app) {
         return Ok(());
     }
     let Some(monitor) = monitor_under_cursor(&app)? else {
@@ -175,8 +174,6 @@ pub fn drag_end(app: AppHandle) -> tauri::Result<()> {
     drop(model);
     settings.position = OverlayPosition::from_origin(origin, size, area(&monitor));
     model::save_settings(&app, settings);
-    place(&app, &window)?;
-    settings::emit_state(&app);
     Ok(())
 }
 
