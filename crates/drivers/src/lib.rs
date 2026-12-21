@@ -36,10 +36,6 @@ type MakeDriver = fn() -> Box<dyn KeyboardDriver>;
 
 const DRIVERS: [(&str, MakeDriver); 1] = [("zsa", || Box::new(zsa::ZsaDriver))];
 
-pub fn names() -> impl Iterator<Item = &'static str> {
-    DRIVERS.iter().map(|(name, _)| *name)
-}
-
 /// Starts the driver with this name and returns its events, or none for an unknown name.
 pub fn start(name: &str) -> Option<Receiver<Event>> {
     let (_, make) = DRIVERS.iter().find(|(driver, _)| *driver == name)?;
@@ -60,7 +56,7 @@ mod tests {
     fn bundled_layouts_name_a_registered_driver() {
         for name in ["moonlander", "voyager"] {
             let layout = KeyboardLayout::bundled(name).unwrap();
-            assert!(names().any(|driver| driver == layout.driver), "{name} names {}", layout.driver);
+            assert!(DRIVERS.iter().any(|(driver, _)| *driver == layout.driver), "{name} names {}", layout.driver);
         }
     }
 }
