@@ -50,7 +50,7 @@ A driver is a type that implements the `KeyboardDriver` trait in `crates/drivers
 1. Create `crates/drivers/src/<name>.rs` with a type that implements `KeyboardDriver`, and declare the module in `lib.rs`.
 2. Add one entry to `DRIVERS` with the name a layout file will use.
 3. Write a layout file with that name in its `driver` field.
-4. Check the driver with `cargo run -p keyglance-drivers --example monitor`, after you change the example to start your driver.
+4. Check the driver with `cargo run -p keyglance-drivers --example monitor -- <name>`, which prints every event it sends.
 
 Keep protocol rules that need no I/O, such as decoding reports, in `crates/core`, so they can be tested on any system. The ZSA driver is the one driver today. `crates/core/src/zsa.rs` holds ZSA's raw HID protocol, which zsa/zapp documents in `zapp-hid-proto`, and `crates/drivers/src/zsa.rs` reads the keyboard over hidapi.
 
