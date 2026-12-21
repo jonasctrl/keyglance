@@ -10,6 +10,7 @@ use tauri::{
     AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Monitor, PhysicalPosition, Position, WebviewUrl,
     WebviewWindow, WebviewWindowBuilder,
 };
+use ts_rs::TS;
 
 use crate::model::{self, Model};
 use crate::{settings, store};
@@ -18,7 +19,8 @@ const LABEL: &str = "overlay";
 const MARGIN: f64 = 16.0;
 const POLL_INTERVAL: Duration = Duration::from_millis(100);
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, TS)]
+#[ts(export, export_to = "bindings.ts")]
 pub struct OverlayState {
     width: f64,
     height: f64,
@@ -30,7 +32,9 @@ pub struct OverlayState {
     keys: Vec<OverlayKey>,
 }
 
-#[derive(Clone, Serialize)]
+/// A key of the layout with its label on the current layer.
+#[derive(Clone, Serialize, TS)]
+#[ts(export, export_to = "bindings.ts")]
 struct OverlayKey {
     #[serde(flatten)]
     key: Key,
@@ -39,7 +43,8 @@ struct OverlayKey {
     pressed: bool,
 }
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, TS)]
+#[ts(export, export_to = "bindings.ts")]
 struct KeyPress {
     #[serde(flatten)]
     position: KeyPosition,

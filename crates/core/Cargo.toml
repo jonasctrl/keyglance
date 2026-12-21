@@ -8,3 +8,5 @@ publish.workspace = true
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+# Color converts itself to a string for serde, which ts-rs can't read, so its #[ts(type)] says so instead.
+ts-rs = { version = "12", features = ["no-serde-warnings"] }

@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::settings::Size;
 
@@ -14,13 +15,15 @@ const BUNDLED: [(&str, &str); 2] = [
 pub const UNIT: f64 = 36.0;
 pub const INSET: f64 = 10.0;
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export_to = "bindings.ts")]
 pub struct KeyLabel {
     pub tap: String,
     pub hold: String,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[ts(export_to = "bindings.ts")]
 pub struct KeyPosition {
     pub row: u8,
     pub col: u8,
@@ -33,7 +36,8 @@ impl fmt::Display for KeyPosition {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export_to = "bindings.ts")]
 pub struct Key {
     pub row: u8,
     pub col: u8,

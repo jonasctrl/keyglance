@@ -5,25 +5,30 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut};
+use ts_rs::TS;
 
 use crate::{model, overlay};
 
 const LABEL: &str = "settings";
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "bindings.ts")]
 pub struct SettingsState {
+    /// No corner means the user dragged the overlay somewhere else.
     corner: Option<Corner>,
     scale: f64,
     theme: Theme,
     highlight: Color,
     shortcut: String,
     open_at_login: bool,
+    #[ts(type = "\"macos\" | \"windows\" | \"linux\"")]
     platform: &'static str,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "bindings.ts")]
 pub enum Change {
     Corner(Corner),
     Scale(f64),
