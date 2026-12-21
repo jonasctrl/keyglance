@@ -7,7 +7,7 @@ use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut};
 use ts_rs::TS;
 
-use crate::{model, overlay};
+use crate::model;
 
 const LABEL: &str = "settings";
 
@@ -72,9 +72,9 @@ pub fn update_settings(app: AppHandle, change: Change) -> Result<SettingsState, 
 }
 
 #[tauri::command]
-pub fn reset_settings(app: AppHandle) -> tauri::Result<SettingsState> {
-    reset(&app)?;
-    Ok(state(&app))
+pub fn reset_settings(app: AppHandle) -> SettingsState {
+    reset(&app);
+    state(&app)
 }
 
 fn state(app: &AppHandle) -> SettingsState {
@@ -92,7 +92,6 @@ fn state(app: &AppHandle) -> SettingsState {
 }
 
 fn update(app: &AppHandle, change: Change) -> Result<(), String> {
-    let moves = matches!(change, Change::Corner(_) | Change::Scale(_));
     let mut settings = model::lock(app).settings.clone();
     match change {
         Change::Corner(corner) => settings.position = corner.position(),
@@ -116,15 +115,11 @@ fn update(app: &AppHandle, change: Change) -> Result<(), String> {
         }
     }
     model::save_settings(app, settings);
-    if moves && let Err(error) = overlay::reposition(app) {
-        log::error!("Moving the overlay failed: {error}");
-    }
-    overlay::emit_state(app);
     Ok(())
 }
 
 /// Restores the defaults but leaves Open at login as it is.
-fn reset(app: &AppHandle) -> tauri::Result<()> {
+fn reset(app: &AppHandle) {
     let mut settings = Settings::default();
     let old = model::lock(app).settings.shortcut.clone();
     if let Err(error) = replace_shortcut(app, &old, &settings.shortcut) {
@@ -132,9 +127,6 @@ fn reset(app: &AppHandle) -> tauri::Result<()> {
         settings.shortcut = old;
     }
     model::save_settings(app, settings);
-    overlay::reposition(app)?;
-    overlay::emit_state(app);
-    Ok(())
 }
 
 /// Registers the new shortcut before it lets the old one go, so a shortcut the system refuses changes nothing.

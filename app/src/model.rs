@@ -1,4 +1,4 @@
-//! The keyboard state that the driver changes and the overlay shows.
+//! The state of the app. Every change to it goes through this module, which then updates the windows.
 
 use std::collections::BTreeSet;
 use std::sync::{Mutex, MutexGuard};
@@ -25,10 +25,33 @@ pub fn lock(app: &AppHandle) -> MutexGuard<'_, Model> {
     app.state::<Mutex<Model>>().inner().lock().unwrap()
 }
 
-/// Saves the settings and makes them the ones the app uses.
+/// Saves the settings, makes them the ones the app uses, and shows them in both windows.
 pub fn save_settings(app: &AppHandle, settings: Settings) {
     store::save_settings(&settings);
     lock(app).settings = settings;
+    if let Err(error) = overlay::reposition(app) {
+        log::error!("Moving the overlay failed: {error}");
+    }
+    overlay::emit_state(app);
+    crate::settings::emit_state(app);
+}
+
+/// Reloads the layout, which the user may have edited, for a new showing of the overlay, and returns its number.
+pub fn start_showing(app: &AppHandle) -> u64 {
+    let mut model = lock(app);
+    model.layout = store::load_layout();
+    model.showings += 1;
+    model.showings
+}
+
+/// Starts a drag that keeps the overlay's origin this far from the cursor.
+pub fn start_drag(app: &AppHandle, offset: Point) {
+    lock(app).drag = Some(offset);
+}
+
+/// Ends the drag in progress, and returns whether there was one.
+pub fn end_drag(app: &AppHandle) -> bool {
+    lock(app).drag.take().is_some()
 }
 
 /// Loads the layout and the settings, then starts the driver that the layout names.
