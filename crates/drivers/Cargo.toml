@@ -13,6 +13,3 @@ log = "0.4"
 # The default rustls backend builds aws-lc, which needs NASM on Windows. Native TLS needs only libssl-dev on Linux,
 # which Tauri needs too.
 ureq = { version = "3", default-features = false, features = ["native-tls", "gzip"] }
-
-[dev-dependencies]
-env_logger = "0.11"
